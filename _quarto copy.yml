@@ -1,0 +1,23 @@
+project:
+  type: website
+
+website:
+  description: "A blog built with Quarto"
+  site-url: https://jia-shen.com # you must change this appropriately for RSS feeds to work properly
+  title: "myblog"
+  navbar:
+    right:
+      - about.qmd
+      - icon: github
+        href: https://github.com/jiashen070
+      - icon: linkedin
+        href: https://www.linkedin.com/in/jia-shen-731484287
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+    css: styles.css
+
+
+

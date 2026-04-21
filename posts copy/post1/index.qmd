@@ -1,0 +1,31 @@
+---
+title: "My First Post"
+date: "2026-01-22"
+---
+# Learning to Build a Website With Code
+This is my **first time** building a website using *actual code*
+
+## Learning Experience
+
+Some tools I used before:
+
+- Portfolio website builders
+- Google Sites
+- No-code tools
+
+What I want to learn in DATS 1001:
+
+1. How data science works
+2. How to code with R
+3. How to build projects from scratch
+
+[My previous portfolio (link no longer active)](https://grapefruit-chiton-3dd8.squarespace.com)
+
+![A section from my portfolio](partialportfolio.png)
+
+A lil inline code: `mean(c(1, 2, 3))`
+
+```{r}
+numbers <- c(1, 2, 3, 4, 5)
+mean(numbers)
+```

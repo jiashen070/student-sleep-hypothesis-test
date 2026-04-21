@@ -1,0 +1,7 @@
+freeze: true
+title-block-banner: true
+
+format:
+  html:
+    theme: 
+      - journal

@@ -1,0 +1,230 @@
+---
+title: "Exploratory Data Analysis of Student Depression Dataset"
+format: html
+date: 03-27-26
+message: false
+warning: false
+---
+
+# Introduction
+
+Today we will explore the student depression and related factors which comes from Kaggle dataset Student Depression Dataset. The source link is https://www.kaggle.com/datasets/hopesb/student-depression-dataset. In this data set, each row represents one student. For my analysis, the data includes information on students’ academic, lifestyle, and mental health related characteristics.
+
+### Variables
+
+The variables we will use are in this table
+
+| Variable Name | Description | Type |
+| ----------- | ----------- | ----------- |
+| Age | Age of the student | Continuous |
+| Gender | Gender of the student | Categorical |
+| CGPA | Cumulative grade point average | Continuous |
+| Work/Study Hours | Number of hours spent working or studying | Continuous |
+| Sleep Duration | Typical amount of sleep | Categorical |
+| Family History of Mental Illness | Whether the participant has a family history of mental illness | Categorical |
+| Depression | Whether the participant has had suicidal thoughts | Categorical |
+
+# Data Cleaning
+
+I cleaned the data by filtering the dataset to include only participants whose profession was listed as `Student`, since this project focuses on student depression. I then selected only the variables I planned to use. I removed variables that I did not plan to analyze, including `City`, `Profession`, `Academic Pressure`, `Work Pressure`, `Study Satisfaction`, `Job Satisfaction`, `Dietary Habits`, `Degree`, and `Have you ever had suicidal thoughts?`. I also relabeled the Depression variable in the plots so that 0 appeared as “No” and 1 appeared as “Yes” to make the categories easier to interpret. I did not convert any variables to a different type nor did I need to remove any additional rows as there are no missing values.
+  
+The clean student depression data package is `student_data.csv`. Here's a visual of some of the data: 
+
+```{r}
+#| echo: false
+library(readr)
+library(dplyr)
+library(knitr)
+student_data <- read_csv("student_data.csv")
+
+full_data <- student_data |>
+  filter(Profession == "Student")
+
+full_data |> head(7) |> kable()
+
+```
+
+## Continuous Variables
+
+#### Age
+
+The age distribution is right-skewed and unimodal. The median is a more appropriate measure of center than the mean. The median age is 25 years, and the IQR is 9 years, which shows that the middle 50% of ages are spread over a 9-year range. Using the 1.5 × IQR rule, I found several high-age outliers above 43.5 years old. These are likely real observations, but they are uncommon compared with most of the sample.
+```{r}
+#| echo: false
+
+library(readr)
+library(dplyr)
+library(knitr)
+library(ggplot2)
+
+median_age <- median(full_data$Age)
+
+ggplot(full_data, aes(x = Age)) +
+  geom_histogram(binwidth = 3,fill = "lightgreen", color ="darkgreen") +
+  geom_vline(xintercept = median_age, linetype = "dashed") +
+  labs(
+    title = "Distribution of Age",
+    x = "Age (Years)",
+    y = "Count",
+    caption = "Source: Student Depression Dataset"
+ ) 
+
+summary(full_data$Age)
+cat("IQR:", IQR(full_data$Age))
+cat("Standard Deviation:", sd(full_data$Age))
+
+Q1_age <- quantile(full_data$Age, 0.25)
+Q3_age <- quantile(full_data$Age, 0.75)
+IQR_age <- IQR(full_data$Age)
+
+lower_age <- Q1_age - 1.5 * IQR_age
+upper_age <- Q3_age + 1.5 * IQR_age
+
+full_data |>
+  filter(Age < lower_age | Age > upper_age) |> kable()
+```
+
+#### CGPA
+
+The CGPA distribution is slightly left-skewed and unimodal. Since it is somewhat skewed, the median is the better measure of center. The median CGPA is 7.77, and the IQR is 2.63. Using the 1.5 × IQR rule, there are some low outliers, including a value of 0, which may be unusual real values or possible recording errors.
+
+```{r}
+#| echo: false
+
+median_cgpa <- median(full_data$CGPA)
+
+ggplot(full_data, aes(x = CGPA)) +
+  geom_histogram(binwidth = 0.75, fill = "pink", color = "red") +
+  geom_vline(xintercept = median_cgpa, linetype = "dashed") +
+  labs(
+    title = "Distribution of CGPA",
+    x = "CGPA",
+    y = "Count",
+    caption = "Source: Student Depression Dataset"
+  )
+
+summary(full_data$CGPA)
+cat("IQR:", IQR(full_data$CGPA))
+cat("Standard Deviation:", sd(full_data$CGPA))
+
+Q1_cgpa <- quantile(full_data$CGPA, 0.25)
+Q3_cgpa <- quantile(full_data$CGPA, 0.75)
+IQR_cgpa <- IQR(full_data$CGPA)
+
+lower_cgpa <- Q1_cgpa - 1.5 * IQR_cgpa
+upper_cgpa <- Q3_cgpa + 1.5 * IQR_cgpa
+
+full_data |>
+  filter(CGPA < lower_cgpa | CGPA > upper_cgpa) |> kable()
+```
+
+#### Work/Study Hours
+The distribution of work/study hours is slightly left-skewed and appears unimodal. Since the distribution is somewhat skewed, the median is a more appropriate measure of center than the mean. The median number of work/study hours is 8, and the IQR is 6. Using the 1.5 × IQR rule, there do not appear to be any outliers because the lower bound is -5 and the upper bound is 19, and all observed values fall within that range. The values therefore seem to be plausible data points rather than errors.
+
+```{r}
+#| echo: false
+
+median_workstudyhours <- median(full_data$`Work/Study Hours`)
+
+ggplot(full_data, aes(x = `Work/Study Hours`)) +
+  geom_histogram(binwidth = 1.75, fill = "lightblue", color = "skyblue") +
+  geom_vline(xintercept = median_workstudyhours, linetype = "dashed") +
+  labs(
+    title = "Distribution of Work/Study Hours",
+    x = "Work/Study Hours",
+    y = "Count",
+    caption = "Source: Student Depression Dataset"
+  )
+
+summary(full_data$`Work/Study Hours`)
+cat("IQR:", IQR(full_data$`Work/Study Hours`))
+cat("Standard Deviation:", sd(full_data$`Work/Study Hours`))
+
+Q1_workstudyhours <- quantile(full_data$`Work/Study Hours`, 0.25)
+Q3_workstudyhours <- quantile(full_data$`Work/Study Hours`, 0.75)
+IQR_workstudyhours <- IQR(full_data$`Work/Study Hours`)
+
+lower_workstudyhours <- Q1_workstudyhours - 1.5 * IQR_workstudyhours
+upper_workstudyhours <- Q3_workstudyhours + 1.5 * IQR_workstudyhours
+
+workstudyhours_outliers <- full_data |>
+  filter(`Work/Study Hours` < lower_workstudyhours | `Work/Study Hours` > upper_workstudyhours)
+```
+
+## Categorical Variables
+
+#### Gender
+
+The Gender distribution has two categories where males appear slightly more common than females. Neither category is especially rare, so the distribution is fairly balanced, although it is not perfectly even.
+
+```{R}
+#| echo: false
+ggplot(full_data, aes(x = Gender)) +
+  geom_bar(fill = "khaki", color = "lightsalmon") +
+  labs(
+    title = "Gender Distribution",
+    x = "Gender",
+    y = "Count",
+    caption = "Source: Student Depression Dataset"
+  )
+```
+
+
+#### Sleep Duration
+
+The Sleep Duration distribution is not evenly distributed across categories. The largest group is students who report less than 5 hours of sleep, while `Others` is a rare category. The remaining categories are fairly common, but shorter sleep seems to be more represented than longer sleep durations in this sample.
+```{R}
+#| echo: false
+ggplot(full_data, aes(x = `Sleep Duration`)) +
+  geom_bar(fill = "plum", color ="thistle") +
+  labs(
+    title = "Sleep Duration Distribution",
+    x = "Sleep Duration",
+    y = "Count",
+    caption = "Source: Student Depression Dataset"
+  )
+```
+#### Family History of Mental Illness
+
+The Family History of Mental Illness distribution has two categories where more students don't have a family history of mental illness. Neither category is especially rare, so the distribution is fairly balanced, although it is not perfectly even.
+```{R}
+#| echo: false
+ggplot(full_data, aes(x = `Family History of Mental Illness`)) +
+  geom_bar(fill = "slateblue", color = "blue") +
+  labs(
+    title = "Family History of Mental Illness Distribution",
+    x = "Family History of Mental Illness",
+    y = "Count",
+    caption = "Source: Student Depression Dataset"
+  )
+```
+
+#### Depression
+
+The Depression distribution has two categories where students who are labeled as depressed make up a larger portion than students who are not. Neither category is especially rare, so the distribution is fairly balanced, although it is not perfectly even.
+```{R}
+#| echo: false
+ggplot(full_data, aes(x = factor(Depression, labels = c("No", "Yes")))) +
+  geom_bar(fill = "coral", color = "pink") +
+  labs(
+    title = "Depression Distribution",
+    x = "Depression Status",
+    y = "Count",
+    caption = "Source: Student Depression Dataset"
+  )
+```
+
+## Comparing Variables
+This boxplot compares CGPA across depression status groups. The median CGPA appears slightly higher for students labeled as depressed than for students labeled as not depressed, although the difference is small. The spreads of the two groups look very similar, since the boxes and whiskers are about the same size. Both groups also show a low outlier near 0, which may be an unusual observation.
+
+```{R}
+#| echo: false
+ggplot(full_data, aes(x = factor(Depression, labels = c("No", "Yes")), y = CGPA)) +
+  geom_boxplot(length = 1.5, fill = "thistle", color = "black") +
+  labs(
+    title = "CGPA by Depression Status",
+    x = "Depression",
+    y = "CGPA",
+    caption = "Source: Student Depression Dataset"
+  )
+```
